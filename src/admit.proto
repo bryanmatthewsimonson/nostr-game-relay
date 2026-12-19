@@ -1,0 +1,22 @@
+// Wire-compatible subset of nostr-rs-relay 0.10.0 proto/nauthz.proto.
+// The signer deliberately ignores IP addresses, user agents, and account metadata.
+syntax = "proto3";
+package nauthz;
+service Authorization {
+  rpc EventAdmit(Request) returns (Verdict);
+}
+message Request { SignedEvent event = 1; }
+message Values { repeated string values = 1; }
+message SignedEvent {
+  bytes id = 1;
+  bytes pubkey = 2;
+  fixed64 created_at = 3;
+  uint64 kind = 4;
+  string content = 5;
+  repeated Values tags = 6;
+  bytes sig = 7;
+}
+message Verdict {
+  int32 decision = 1;
+  string message = 2;
+}

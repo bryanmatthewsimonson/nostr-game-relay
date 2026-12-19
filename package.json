@@ -1,0 +1,19 @@
+{
+  "name": "nostr-game-relay",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Reference admission hook and wire codec for a Nostr game relay",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node src/serve.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "1.14.7",
+    "@grpc/proto-loader": "0.8.1",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0"
+  }
+}

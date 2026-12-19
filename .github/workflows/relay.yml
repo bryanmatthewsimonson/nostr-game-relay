@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [Dockerfile, '.github/workflows/relay.yml', 'relay/**']
+    paths: [Dockerfile, '.github/workflows/relay.yml', 'relay/**', 'src/**', 'test/**', 'package*.json']
 permissions:
   contents: read
 jobs:
@@ -33,6 +33,15 @@ jobs:
           trap 'docker rm "$id"' EXIT
           docker export "$id" | gzip -1 > relay-${{ matrix.arch }}.tar.gz
           sha256sum relay-*.tar.gz
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run a signed game over the real Rust admission interface
+        run: |
+          set -euo pipefail
+          tar -xzf relay-${{ matrix.arch }}.tar.gz app/nostr-rs-relay
+          npm ci --ignore-scripts
+          NRR_BIN="$PWD/app/nostr-rs-relay" npm test
       - uses: actions/upload-artifact@v4
         with:
           name: relay-${{ matrix.arch }}

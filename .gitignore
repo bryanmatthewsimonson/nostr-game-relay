@@ -1,0 +1,9 @@
+node_modules/
+state/
+*.sqlite*
+*.db*
+*.key
+.env*
+*.log
+*.tar*
+*.s9pk
