@@ -1,0 +1,9 @@
+[info]
+name = "Game relay peer"
+[network]
+address = "0.0.0.0"
+port = 8081
+[limits]
+max_event_bytes = 262144
+max_ws_message_bytes = 1048576
+max_ws_frame_bytes = 1048576

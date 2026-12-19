@@ -1,0 +1,12 @@
+[info]
+name = "Game relay official"
+[network]
+address = "0.0.0.0"
+port = 8080
+[limits]
+max_event_bytes = 262144
+max_ws_message_bytes = 1048576
+max_ws_frame_bytes = 1048576
+[grpc]
+event_admission_server = "http://127.0.0.1:50051"
+restricts_write = true

@@ -1,0 +1,42 @@
+name: Upstream transport
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [Dockerfile, '.github/workflows/relay.yml', 'relay/**']
+permissions:
+  contents: read
+jobs:
+  relay:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: x86_64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the pinned Rust release natively
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          docker build --progress plain -t game-relay .
+          docker run --rm --network none game-relay /app/nostr-rs-relay --version | grep -F '0.10.0'
+      - name: Export a portable Linux base without credentials or game modules
+        run: |
+          set -euo pipefail
+          id=$(docker create game-relay)
+          trap 'docker rm "$id"' EXIT
+          docker export "$id" | gzip -1 > relay-${{ matrix.arch }}.tar.gz
+          sha256sum relay-*.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relay-${{ matrix.arch }}
+          path: relay-*.tar.gz
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
